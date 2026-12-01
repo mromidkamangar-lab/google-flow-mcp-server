@@ -1,10 +1,10 @@
 <div align="center">
 
-# 🎨 Google Flow MCP Server & API Gateway | سرور MCP گوگل فلو
+# 🎨 Google Flow & Google Vids MCP Server + OpenAI/OmniRoute Gateway
 
-**تولید تصویر و ویدیوی هوش مصنوعی (Veo / Imagen / Nano Banana) با Google Flow از طریق پروتکل MCP و REST API**
+**تولید خودکار ویدیو و تصویر هوش مصنوعی با Google Flow و Google Vids (Veo 3.1 / Omni 1.2 / Nano Banana) — همراه با سوییچ خودکار اکانت‌ها، Failover از Flow به Vids، درگاه FastAPI و پشتیبانی از OmniRoute**
 
-*An open-source Model Context Protocol (MCP) server & FastAPI REST/OpenAI-compatible gateway for automating [Google Flow](https://flow.google.com) image generation, video creation, character consistency, narration, and video assembly.*
+*All-in-one open-source Model Context Protocol (MCP) server & OpenAI-compatible FastAPI gateway for [Google Flow](https://flow.google.com) and [Google Vids](https://docs.google.com/videos) — built for AI agents, OmniRoute, n8n, and automated video production pipelines.*
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)

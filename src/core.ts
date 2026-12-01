@@ -13,6 +13,7 @@ import { JobQueue, type Job } from "./queue.js";
 import { BIN, COMPUTER, moveToBin } from "./platform.js";
 import { getActiveAccount, listAccountProfiles, switchAccountProfile } from "./chrome.js";
 import { vidsExportDoc, vidsGenerateMedia, vidsStatus } from "./vids.js";
+import { assertLicenseValid, getLicenseStatus } from "./license.js";
 import { TECHNIQUES, techniqueById } from "./techniques.js";
 
 export const OUTPUT_ROOT = process.env.FLOW_MCP_OUTPUT ?? join(homedir(), "flow-mcp-out");
@@ -538,8 +539,10 @@ export class LocalCore implements Core {
   });
 
   async status({ detailed }: Args<"status">) {
+    const license = getLicenseStatus();
     const flow = await getFlowState(detailed && !this.queue.busy);
     return {
+      license,
       active_account: getActiveAccount(),
       accounts: listAccountProfiles(),
       flow,
@@ -559,6 +562,7 @@ export class LocalCore implements Core {
   }
 
   async vids_generate(a: Args<"vids_generate">) {
+    assertLicenseValid();
     const output_dir = projectDir(a.project);
     const stem = `vids-${Date.now()}`;
     return vidsGenerateMedia({
@@ -574,6 +578,7 @@ export class LocalCore implements Core {
   }
 
   async vids_export(a: Args<"vids_export">) {
+    assertLicenseValid();
     const output_dir = projectDir(a.project);
     const stem = `vids-export-${Date.now()}`;
     const file = await vidsExportDoc(a.doc_url, output_dir, stem);
@@ -589,6 +594,7 @@ export class LocalCore implements Core {
   }
 
   async generate({ project, priority, scenes }: Args<"generate">) {
+    assertLicenseValid();
     const invalid = scenes.findIndex((s, i) => s.chain_previous && (i === 0 || s.first_frame || s.type === "image"));
     if (invalid >= 0) {
       throw new Error(`Scene ${invalid + 1}: chain_previous needs a preceding video scene in the same call and cannot be combined with first_frame.`);
@@ -761,6 +767,7 @@ export class LocalCore implements Core {
   }
 
   async agent({ project, scenes, aspect_ratio, download_quality, references, scene_references }: Args<"agent">) {
+    assertLicenseValid();
     const output_dir = projectDir(project);
     if (scene_references && scene_references.length !== scenes.length) {
       throw new Error(`scene_references has ${scene_references.length} entries for ${scenes.length} scenes; give one list per scene (empty for none).`);
@@ -787,6 +794,7 @@ export class LocalCore implements Core {
   }
 
   async edit({ project, asset, prompt, download_quality }: Args<"edit">) {
+    assertLicenseValid();
     const output_dir = projectDir(project);
     const job = this.queue.add({ prompt, type: "video", max_credits: 0, edit_asset: asset, download_quality, output_dir, file_stem: this.nextStem(output_dir, "edit") });
     return { output_dir, jobs: [jobView(job)] };
@@ -794,6 +802,7 @@ export class LocalCore implements Core {
 
   // Flow's composer takes a start frame OR a character, never both; agent mode takes both, so this goes that way.
   async continue_shot({ project, from_asset, prompt, attach, aspect_ratio, mode, download_quality, force }: Args<"continue_shot">) {
+    assertLicenseValid();
     // A lost queue entry is not proof that nothing ran: when the owner process is replaced mid-job the job vanishes
     // while Flow carries on and charges for it. Re-running then spends twice, which is exactly what happened on
     // 2026-09-20. Flow's own grid is the only honest record, so ask it before starting another paid generation.

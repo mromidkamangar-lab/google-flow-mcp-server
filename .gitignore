@@ -1,0 +1,21 @@
+# Dependencies & build
+node_modules/
+dist/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets & local state
+.env
+*.env
+.flow-mcp/
+token
+chrome-profile/
+uploads/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
